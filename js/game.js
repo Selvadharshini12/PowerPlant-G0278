@@ -107,10 +107,26 @@
             }
         }
 
-       update() {
+       
+update() {
     // Update grid stability
     this.hud.updateStability(1 / 60);
-    this.hud.updateTimer(1/60);
+
+    // Update countdown timer
+    this.hud.updateTimer(1 / 60);
+
+    // Check win condition
+    if (this.hud.stability >= 100) {
+        this.hud.stability = 100;
+        this.endGame("LEVEL 1 COMPLETED!");
+        return;
+    }
+
+    // Check lose condition
+    if (this.hud.time <= 0) {
+        this.endGame("POWER FAILURE! TIME UP!");
+        return;
+    }
 
     // Animate particles
     this.particles.forEach(particle => {
@@ -122,6 +138,18 @@
         }
     });
 }
+endGame(message) {
+    this.stop();
+
+    const gameMessage = document.getElementById("gameMessage");
+
+    if (gameMessage) {
+        gameMessage.textContent = message;
+    }
+
+    console.log(message);
+}
+
         draw() {
             const ctx = this.ctx;
 
