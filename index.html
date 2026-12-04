@@ -1,19 +1,24 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#07111f">
+
     <title>POWER PLANT | G0278</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <main id="gameContainer">
 
         <!-- MAIN MENU -->
         <section id="menuScreen" class="screen">
+
             <div class="menu-content">
 
                 <div class="power-icon">⚡</div>
@@ -28,6 +33,7 @@
                 </p>
 
                 <div class="menu-buttons">
+
                     <button id="startBtn" class="primary-btn">
                         <span>▶</span> START GAME
                     </button>
@@ -35,6 +41,7 @@
                     <button id="howToBtn" class="secondary-btn">
                         HOW TO PLAY
                     </button>
+
                 </div>
 
                 <div class="menu-footer">
@@ -43,11 +50,13 @@
                 </div>
 
             </div>
+
         </section>
 
 
         <!-- HOW TO PLAY -->
         <section id="instructionsScreen" class="screen hidden">
+
             <div class="instruction-card">
 
                 <h2>HOW TO PLAY</h2>
@@ -74,6 +83,7 @@
                 </button>
 
             </div>
+
         </section>
 
 
@@ -92,8 +102,15 @@
                 </div>
 
                 <div class="game-actions">
-                    <button id="restartBtn">↻ RESTART</button>
-                    <button id="homeBtn">⌂ HOME</button>
+
+                    <button id="restartBtn">
+                        ↻ RESTART
+                    </button>
+
+                    <button id="homeBtn">
+                        ⌂ HOME
+                    </button>
+
                 </div>
 
             </header>
@@ -102,8 +119,13 @@
             <div class="game-content">
 
                 <div class="game-heading">
+
                     <h2>POWER GRID CONTROL</h2>
-                    <p>Manage your generators. Keep the city powered.</p>
+
+                    <p>
+                        Manage your generators. Keep the city powered.
+                    </p>
+
                 </div>
 
                 <canvas id="gameCanvas" width="1000" height="550">
@@ -118,6 +140,92 @@
 
         </section>
 
+
+        <!-- LEVEL 1 UNLOCK SCREEN -->
+        <div id="levelUnlockScreen" class="level-unlock hidden">
+
+            <div class="unlock-panel">
+
+                <div class="unlock-icon">⚡</div>
+
+                <p class="unlock-tag">
+                    POWER GRID RESTORED
+                </p>
+
+                <h1>MISSION COMPLETED!</h1>
+
+                <h2>LEVEL 1 CLEARED</h2>
+
+                <div class="stage-results">
+
+                    <div>✓ STAGE 1</div>
+                    <div>✓ STAGE 2</div>
+                    <div>✓ STAGE 3</div>
+
+                </div>
+
+                <div class="unlock-line"></div>
+
+                <p class="unlock-text">
+                    NEW MISSION AVAILABLE
+                </p>
+
+                <h2 class="level-two">
+                    LEVEL 2 UNLOCKED
+                </h2>
+
+                <button id="continueLevel2Btn" class="unlock-button">
+                    CONTINUE TO LEVEL 2 →
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- FINAL GAME COMPLETION SCREEN -->
+        <div id="gameCompleteScreen" class="level-unlock hidden">
+
+            <div class="unlock-panel">
+
+                <div class="unlock-icon">🏆</div>
+
+                <p class="unlock-tag">
+                    POWER GRID MASTER
+                </p>
+
+                <h1>CONGRATULATIONS!</h1>
+
+                <h2>YOU HAVE COMPLETED THE GAME!</h2>
+
+                <div class="stage-results">
+
+                    <div>✓ LEVEL 1</div>
+                    <div>✓ LEVEL 2</div>
+                    <div>✓ ALL MISSIONS</div>
+
+                </div>
+
+                <div class="unlock-line"></div>
+
+                <p class="unlock-text">
+                    YOU ARE A POWER PLANT HERO!
+                </p>
+
+                <!-- PLAY AGAIN BUTTON -->
+                <button id="playAgainBtn" class="unlock-button">
+                    PLAY AGAIN ↻
+                </button>
+
+                <!-- GO TO MENU BUTTON -->
+                <button id="goToMenuBtn" class="secondary-btn">
+                    ⌂ GO TO MENU
+                </button>
+
+            </div>
+
+        </div>
+
     </main>
 
 
@@ -131,4 +239,5 @@
     <script src="js/main.js"></script>
 
 </body>
+
 </html>

@@ -417,3 +417,125 @@ button {
         margin-top: 40px;
     }
 }
+
+.level-unlock {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(2, 10, 20, 0.92);
+    backdrop-filter: blur(10px);
+}
+
+.level-unlock.hidden {
+    display: none;
+}
+
+.unlock-panel {
+    width: 100%;
+    max-width: 540px;
+    padding: 38px 28px;
+    text-align: center;
+    background: linear-gradient(145deg, #142f43, #071522);
+    border: 2px solid #29f5a5;
+    border-radius: 22px;
+    box-shadow: 0 0 25px rgba(41, 245, 165, 0.25),
+                inset 0 0 25px rgba(40, 169, 255, 0.08);
+    animation: unlockAppear 0.6s ease-out;
+}
+
+.unlock-icon {
+    font-size: 54px;
+    color: #29f5a5;
+    text-shadow: 0 0 25px #29f5a5;
+    margin-bottom: 12px;
+}
+
+.unlock-tag {
+    color: #29f5a5;
+    letter-spacing: 4px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.unlock-panel h1 {
+    color: white;
+    font-size: 30px;
+    margin: 12px 0;
+}
+
+.unlock-panel h2 {
+    color: #29f5a5;
+    font-size: 21px;
+}
+
+.stage-results {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 28px 0;
+}
+
+.stage-results div {
+    color: #29f5a5;
+    background: rgba(41, 245, 165, 0.1);
+    border: 1px solid #29f5a5;
+    border-radius: 8px;
+    padding: 10px 13px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.unlock-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #29f5a5, transparent);
+    margin: 22px 0;
+}
+
+.unlock-text {
+    color: #b6cbd8;
+    letter-spacing: 3px;
+    font-size: 12px;
+}
+
+.unlock-panel .level-two {
+    color: #ffcc55;
+    font-size: 26px;
+    text-shadow: 0 0 15px rgba(255, 204, 85, 0.4);
+    margin: 12px 0 25px;
+}
+
+.unlock-button {
+    width: 100%;
+    padding: 15px;
+    color: #06111e;
+    background: #29f5a5;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.unlock-button:hover {
+    background: #ffffff;
+    transform: translateY(-3px);
+    box-shadow: 0 0 20px rgba(41, 245, 165, 0.5);
+}
+
+@keyframes unlockAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+

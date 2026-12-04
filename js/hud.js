@@ -35,6 +35,13 @@
             this.cityDemand = demand;
         }
 
+        resetHUD(demand, time) {
+            this.totalPower = 0;
+            this.cityDemand = demand;
+            this.stability = 50;
+            this.time = time;
+        }
+
         updateStability(deltaTime) {
             if (this.totalPower === this.cityDemand) {
                 this.stability += 8 * deltaTime;
