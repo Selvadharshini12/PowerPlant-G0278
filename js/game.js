@@ -2,7 +2,7 @@
 /* =====================================
    G0278 - POWER PLANT
    COMPLETE GAME ENGINE
-   LEVEL 1 + LEVEL 2 + HAZARDS
+   LEVEL 1 + LEVEL 2 + OVERHEATING
 ===================================== */
 
 (function (global) {
@@ -30,14 +30,11 @@
 
             this.particles = [];
 
-            // GENERATOR CONTROLLER
             this.generatorController =
                 new PowerPlant.GeneratorController();
 
-            // HUD CONTROLLER
             this.hud = new PowerPlant.HUDController();
 
-            // HAZARD CONTROLLER
             this.hazardController =
                 new PowerPlant.HazardController();
 
@@ -54,7 +51,6 @@
             });
         }
 
-
         // CREATE BACKGROUND PARTICLES
         createParticles() {
 
@@ -70,7 +66,6 @@
             }
         }
 
-
         // START GAME
         start() {
 
@@ -79,7 +74,6 @@
             this.running = true;
             this.loop();
         }
-
 
         // STOP GAME
         stop() {
@@ -93,7 +87,6 @@
 
             }
         }
-
 
         // GENERATOR CLICK CONTROL
         handleCanvasClick(event) {
@@ -110,8 +103,9 @@
             const cardGap = 30;
             const startX = 35;
             const cardY = 350;
+            const cardHeight = 175;
 
-            if (y < cardY || y > cardY + 160) return;
+            if (y < cardY || y > cardY + cardHeight) return;
 
             for (let i = 0; i < 4; i++) {
 
@@ -120,34 +114,71 @@
 
                 if (x >= cardX && x <= cardX + cardWidth) {
 
-                    const total =
-                        this.generatorController.toggleGenerator(i);
-
-                    this.hud.updatePower(total);
+                    const generators =
+                        this.generatorController.getGenerators();
 
                     const message =
                         document.getElementById("gameMessage");
 
-                    if (message) {
+                    // OVERHEATED GENERATOR
+                    if (
+                        this.currentLevel === 2 &&
+                        this.hazardController.isGeneratorOverheated(i)
+                    ) {
 
-                        message.textContent =
-                            this.hud.getStatus() +
-                            " | GENERATION: " + total + " MW";
+                        const restarted =
+                            this.hazardController.restartGenerator(
+                                i,
+                                generators
+                            );
+
+                        if (restarted) {
+
+                            if (message) {
+                                message.textContent =
+                                    generators[i].name +
+                                    " RESTARTED! GENERATOR ONLINE.";
+                            }
+
+                        } else {
+
+                            if (message) {
+                                message.textContent =
+                                    generators[i].name +
+                                    " IS TOO HOT! WAIT UNTIL TEMPERATURE IS 30% OR LOWER.";
+                            }
+
+                        }
+
+                    } else {
+
+                        const total =
+                            this.generatorController.toggleGenerator(i);
+
+                        if (message) {
+
+                            message.textContent =
+                                this.hud.getStatus() +
+                                " | GENERATION: " + total + " MW";
+
+                        }
 
                     }
+
+                    this.hud.updatePower(
+                        this.generatorController.getTotalPower()
+                    );
 
                     break;
                 }
             }
         }
 
-
         // GAME UPDATE
         update() {
 
             const deltaTime = 1 / 60;
 
-            // UPDATE HUD
             this.hud.updateStability(deltaTime);
             this.hud.updateTimer(deltaTime);
 
@@ -158,8 +189,7 @@
                 return;
             }
 
-
-            // LEVEL 2 HAZARD SYSTEM
+            // LEVEL 2 HAZARD AND OVERHEATING SYSTEM
             if (this.currentLevel === 2) {
 
                 const wasActive =
@@ -167,44 +197,44 @@
 
                 this.hazardController.update(deltaTime);
 
+                // UPDATE GENERATOR TEMPERATURES
+                this.hazardController.updateGeneratorHeat(
+                    this.generatorController.getGenerators(),
+                    deltaTime
+                );
+
                 this.hazardCheckTimer += deltaTime;
 
-                // CHECK FOR A NEW HAZARD EVERY 10 SECONDS
+                // RANDOM HAZARD CHECK EVERY 10 SECONDS
                 if (this.hazardCheckTimer >= 10) {
 
                     this.hazardCheckTimer = 0;
 
                     if (Math.random() < 0.35) {
 
-                        const warning =
-                            this.hazardController.triggerHazard();
+                        this.hazardController.triggerHazard();
 
-                        if (warning) {
-
-                            const message =
-                                document.getElementById("gameMessage");
-
-                            if (message) {
-                                message.textContent = warning;
-                            }
-
-                        }
                     }
                 }
 
-
-                // HAZARD STABILITY PENALTY
+                // SHOW ACTIVE WARNING
                 if (this.hazardController.isActive()) {
+
+                    const message =
+                        document.getElementById("gameMessage");
+
+                    if (message) {
+                        message.textContent =
+                            this.hazardController.getMessage();
+                    }
 
                     this.hud.stability = Math.max(
                         0,
                         this.hud.stability - 2 * deltaTime
                     );
-
                 }
 
-
-                // RESTORE MESSAGE WHEN HAZARD ENDS
+                // RESTORE MESSAGE AFTER WARNING
                 if (
                     wasActive &&
                     !this.hazardController.isActive()
@@ -214,14 +244,16 @@
                         document.getElementById("gameMessage");
 
                     if (message) {
-
                         message.textContent =
                             "GRID OPERATING NORMALLY";
-
                     }
                 }
-            }
 
+                // UPDATE POWER AFTER EMERGENCY SHUTDOWN
+                this.hud.updatePower(
+                    this.generatorController.getTotalPower()
+                );
+            }
 
             // STABILITY REACHES 100%
             if (this.hud.stability >= 100) {
@@ -234,7 +266,6 @@
                     this.endGame("WIN");
                     return;
                 }
-
 
                 // LEVEL 1 - STAGE 1
                 if (this.currentStage === 1) {
@@ -251,7 +282,6 @@
                         "STAGE 2! CITY DEMAND INCREASED TO 80 MW!";
                 }
 
-
                 // LEVEL 1 - STAGE 2
                 else if (this.currentStage === 2) {
 
@@ -267,7 +297,6 @@
                         "STAGE 3! EMERGENCY DEMAND: 100 MW!";
                 }
 
-
                 // LEVEL 1 COMPLETED
                 else {
 
@@ -278,7 +307,6 @@
                     return;
                 }
             }
-
 
             // PARTICLE ANIMATION
             this.particles.forEach(particle => {
@@ -295,7 +323,6 @@
             });
         }
 
-
         // GAME END CONDITIONS
         endGame(message) {
 
@@ -303,7 +330,6 @@
 
             const gameMessage =
                 document.getElementById("gameMessage");
-
 
             // LEVEL 1 COMPLETION
             if (
@@ -324,7 +350,6 @@
 
                 return;
             }
-
 
             // LEVEL 2 FINAL VICTORY
             if (
@@ -351,7 +376,6 @@
                 return;
             }
 
-
             // FAILURE MESSAGE
             if (gameMessage) {
                 gameMessage.textContent = message;
@@ -359,7 +383,6 @@
 
             console.log(message);
         }
-
 
         // START LEVEL 2
         startLevel2() {
@@ -378,7 +401,6 @@
                 levelLabel.textContent = "LEVEL 2";
             }
 
-
             // HIDE LEVEL UNLOCK SCREEN
             const unlockScreen =
                 document.getElementById("levelUnlockScreen");
@@ -387,15 +409,12 @@
                 unlockScreen.classList.add("hidden");
             }
 
-
             // RESET GENERATORS
             this.generatorController.resetGenerators();
 
-
-            // RESET HAZARDS
+            // RESET HAZARDS AND TEMPERATURES
             this.hazardController.reset();
             this.hazardCheckTimer = 0;
-
 
             // RESET HUD
             this.hud.resetHUD(100, 150);
@@ -403,7 +422,6 @@
             this.hud.updatePower(
                 this.generatorController.getTotalPower()
             );
-
 
             const gameMessage =
                 document.getElementById("gameMessage");
@@ -417,7 +435,6 @@
 
             this.start();
         }
-
 
         // DRAW EVERYTHING
         draw() {
@@ -437,7 +454,6 @@
             this.drawPowerInformation();
             this.drawGenerators();
         }
-
 
         // BACKGROUND
         drawBackground() {
@@ -462,7 +478,6 @@
                 this.width,
                 this.height
             );
-
 
             // BACKGROUND GRID
             ctx.strokeStyle = "rgba(40,169,255,0.12)";
@@ -490,7 +505,6 @@
             ctx.fillRect(0, 520, this.width, 30);
         }
 
-
         // PARTICLES
         drawParticles() {
 
@@ -513,7 +527,6 @@
 
             });
         }
-
 
         // POWER STATION
         drawPowerStation() {
@@ -567,7 +580,6 @@
             ctx.stroke();
         }
 
-
         // POWER INFORMATION AND HUD
         drawPowerInformation() {
 
@@ -592,7 +604,6 @@
                 35
             );
 
-
             // LEVEL AND STAGE
             ctx.fillStyle = "#ffcc55";
             ctx.font = "bold 16px Arial";
@@ -605,7 +616,6 @@
                 500,
                 130
             );
-
 
             // TIMER
             const remainingTime =
@@ -632,7 +642,6 @@
                 35
             );
 
-
             // GENERATION
             ctx.textAlign = "center";
 
@@ -645,7 +654,6 @@
                 75
             );
 
-
             // CITY DEMAND
             ctx.fillStyle = "#28a9ff";
 
@@ -654,7 +662,6 @@
                 720,
                 75
             );
-
 
             // GRID STATUS
             ctx.font = "bold 16px Arial";
@@ -669,7 +676,6 @@
                 105
             );
 
-
             // GRID STABILITY
             const stability =
                 Math.round(this.hud.stability);
@@ -683,7 +689,6 @@
                 325
             );
 
-
             // STABILITY BACKGROUND
             ctx.fillStyle = "#263b4d";
 
@@ -693,7 +698,6 @@
                 300,
                 10
             );
-
 
             // STABILITY PROGRESS
             ctx.fillStyle = stability >= 70
@@ -709,7 +713,6 @@
                 10
             );
         }
-
 
         // GENERATOR CARDS
         drawGenerators() {
@@ -729,6 +732,15 @@
                 const x =
                     startX + index * (cardWidth + cardGap);
 
+                const overheated =
+                    this.currentLevel === 2 &&
+                    this.hazardController.isGeneratorOverheated(index);
+
+                const heat =
+                    this.currentLevel === 2
+                        ? this.hazardController.getGeneratorHeat(index)
+                        : 0;
+
                 // CARD BACKGROUND
                 ctx.fillStyle = "#172e43";
 
@@ -736,14 +748,15 @@
                     x,
                     cardY,
                     cardWidth,
-                    155
+                    175
                 );
 
-
                 // CARD BORDER
-                ctx.strokeStyle = generator.active
-                    ? "#29f5a5"
-                    : "#557087";
+                ctx.strokeStyle = overheated
+                    ? "#ff6262"
+                    : generator.active
+                        ? "#29f5a5"
+                        : "#557087";
 
                 ctx.lineWidth = 3;
 
@@ -751,9 +764,8 @@
                     x,
                     cardY,
                     cardWidth,
-                    155
+                    175
                 );
-
 
                 // GENERATOR NAME
                 ctx.textAlign = "center";
@@ -764,9 +776,8 @@
                 ctx.fillText(
                     generator.name,
                     x + cardWidth / 2,
-                    cardY + 35
+                    cardY + 30
                 );
-
 
                 // POWER
                 ctx.fillStyle = "#28a9ff";
@@ -775,37 +786,82 @@
                 ctx.fillText(
                     generator.power + " MW",
                     x + cardWidth / 2,
-                    cardY + 75
+                    cardY + 65
                 );
 
+                // GENERATOR STATUS
+                ctx.fillStyle = overheated
+                    ? "#ff6262"
+                    : generator.active
+                        ? "#29f5a5"
+                        : "#ffcc55";
 
-                // STATUS
-                ctx.fillStyle = generator.active
-                    ? "#29f5a5"
-                    : "#ff6262";
-
-                ctx.font = "bold 16px Arial";
+                ctx.font = "bold 15px Arial";
 
                 ctx.fillText(
-                    generator.active ? "ON" : "OFF",
+                    overheated
+                        ? "OVERHEATED"
+                        : generator.active
+                            ? "ON"
+                            : "OFF",
                     x + cardWidth / 2,
-                    cardY + 110
+                    cardY + 95
                 );
 
-
-                // INSTRUCTION
+                // TEMPERATURE LABEL
                 ctx.fillStyle = "#ffffff";
                 ctx.font = "12px Arial";
 
                 ctx.fillText(
-                    "CLICK TO SWITCH",
+                    this.currentLevel === 2
+                        ? "TEMPERATURE: " + Math.round(heat) + "%"
+                        : "TEMPERATURE: --",
                     x + cardWidth / 2,
-                    cardY + 138
+                    cardY + 118
+                );
+
+                // TEMPERATURE BAR BACKGROUND
+                ctx.fillStyle = "#263b4d";
+
+                ctx.fillRect(
+                    x + 25,
+                    cardY + 126,
+                    160,
+                    9
+                );
+
+                // TEMPERATURE BAR
+                const heatColor = heat >= 75
+                    ? "#ff6262"
+                    : heat >= 45
+                        ? "#ffcc55"
+                        : "#29f5a5";
+
+                ctx.fillStyle = this.currentLevel === 2
+                    ? heatColor
+                    : "#557087";
+
+                ctx.fillRect(
+                    x + 25,
+                    cardY + 126,
+                    160 * heat / 100,
+                    9
+                );
+
+                // CLICK INSTRUCTION
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "11px Arial";
+
+                ctx.fillText(
+                    overheated
+                        ? "CLICK TO RESTART"
+                        : "CLICK TO SWITCH",
+                    x + cardWidth / 2,
+                    cardY + 157
                 );
 
             });
         }
-
 
         // GAME LOOP
         loop() {
@@ -822,7 +878,6 @@
 
             }
         }
-
     }
 
     PowerPlant.GameEngine = GameEngine;
