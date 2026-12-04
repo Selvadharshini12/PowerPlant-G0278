@@ -2,6 +2,7 @@
 /* =====================================
    G0278 - POWER PLANT
    COMPLETE GAME ENGINE
+   LEVEL 1 + LEVEL 2 + HAZARDS
 ===================================== */
 
 (function (global) {
@@ -29,10 +30,18 @@
 
             this.particles = [];
 
+            // GENERATOR CONTROLLER
             this.generatorController =
                 new PowerPlant.GeneratorController();
 
+            // HUD CONTROLLER
             this.hud = new PowerPlant.HUDController();
+
+            // HAZARD CONTROLLER
+            this.hazardController =
+                new PowerPlant.HazardController();
+
+            this.hazardCheckTimer = 0;
 
             this.hud.updatePower(
                 this.generatorController.getTotalPower()
@@ -44,6 +53,7 @@
                 this.handleCanvasClick(event);
             });
         }
+
 
         // CREATE BACKGROUND PARTICLES
         createParticles() {
@@ -60,6 +70,7 @@
             }
         }
 
+
         // START GAME
         start() {
 
@@ -69,16 +80,20 @@
             this.loop();
         }
 
+
         // STOP GAME
         stop() {
 
             this.running = false;
 
             if (this.animationId) {
+
                 cancelAnimationFrame(this.animationId);
                 this.animationId = null;
+
             }
         }
+
 
         // GENERATOR CLICK CONTROL
         handleCanvasClick(event) {
@@ -100,7 +115,8 @@
 
             for (let i = 0; i < 4; i++) {
 
-                const cardX = startX + i * (cardWidth + cardGap);
+                const cardX =
+                    startX + i * (cardWidth + cardGap);
 
                 if (x >= cardX && x <= cardX + cardWidth) {
 
@@ -125,11 +141,15 @@
             }
         }
 
+
         // GAME UPDATE
         update() {
 
-            this.hud.updateStability(1 / 60);
-            this.hud.updateTimer(1 / 60);
+            const deltaTime = 1 / 60;
+
+            // UPDATE HUD
+            this.hud.updateStability(deltaTime);
+            this.hud.updateTimer(deltaTime);
 
             // TIME UP
             if (this.hud.time <= 0) {
@@ -137,6 +157,71 @@
                 this.endGame("POWER FAILURE! TIME UP!");
                 return;
             }
+
+
+            // LEVEL 2 HAZARD SYSTEM
+            if (this.currentLevel === 2) {
+
+                const wasActive =
+                    this.hazardController.isActive();
+
+                this.hazardController.update(deltaTime);
+
+                this.hazardCheckTimer += deltaTime;
+
+                // CHECK FOR A NEW HAZARD EVERY 10 SECONDS
+                if (this.hazardCheckTimer >= 10) {
+
+                    this.hazardCheckTimer = 0;
+
+                    if (Math.random() < 0.35) {
+
+                        const warning =
+                            this.hazardController.triggerHazard();
+
+                        if (warning) {
+
+                            const message =
+                                document.getElementById("gameMessage");
+
+                            if (message) {
+                                message.textContent = warning;
+                            }
+
+                        }
+                    }
+                }
+
+
+                // HAZARD STABILITY PENALTY
+                if (this.hazardController.isActive()) {
+
+                    this.hud.stability = Math.max(
+                        0,
+                        this.hud.stability - 2 * deltaTime
+                    );
+
+                }
+
+
+                // RESTORE MESSAGE WHEN HAZARD ENDS
+                if (
+                    wasActive &&
+                    !this.hazardController.isActive()
+                ) {
+
+                    const message =
+                        document.getElementById("gameMessage");
+
+                    if (message) {
+
+                        message.textContent =
+                            "GRID OPERATING NORMALLY";
+
+                    }
+                }
+            }
+
 
             // STABILITY REACHES 100%
             if (this.hud.stability >= 100) {
@@ -149,6 +234,7 @@
                     this.endGame("WIN");
                     return;
                 }
+
 
                 // LEVEL 1 - STAGE 1
                 if (this.currentStage === 1) {
@@ -165,6 +251,7 @@
                         "STAGE 2! CITY DEMAND INCREASED TO 80 MW!";
                 }
 
+
                 // LEVEL 1 - STAGE 2
                 else if (this.currentStage === 2) {
 
@@ -180,6 +267,7 @@
                         "STAGE 3! EMERGENCY DEMAND: 100 MW!";
                 }
 
+
                 // LEVEL 1 COMPLETED
                 else {
 
@@ -190,6 +278,7 @@
                     return;
                 }
             }
+
 
             // PARTICLE ANIMATION
             this.particles.forEach(particle => {
@@ -206,6 +295,7 @@
             });
         }
 
+
         // GAME END CONDITIONS
         endGame(message) {
 
@@ -214,8 +304,12 @@
             const gameMessage =
                 document.getElementById("gameMessage");
 
-            // LEVEL 1 UNLOCK
-            if (message === "LEVEL 1 COMPLETED! LEVEL 2 UNLOCKED!") {
+
+            // LEVEL 1 COMPLETION
+            if (
+                message ===
+                "LEVEL 1 COMPLETED! LEVEL 2 UNLOCKED!"
+            ) {
 
                 this.level2Unlocked = true;
 
@@ -231,8 +325,12 @@
                 return;
             }
 
+
             // LEVEL 2 FINAL VICTORY
-            if (message === "WIN" && this.currentLevel === 2) {
+            if (
+                message === "WIN" &&
+                this.currentLevel === 2
+            ) {
 
                 const completeScreen =
                     document.getElementById("gameCompleteScreen");
@@ -253,6 +351,7 @@
                 return;
             }
 
+
             // FAILURE MESSAGE
             if (gameMessage) {
                 gameMessage.textContent = message;
@@ -261,12 +360,14 @@
             console.log(message);
         }
 
+
         // START LEVEL 2
         startLevel2() {
 
             if (!this.level2Unlocked) return;
 
             this.level2Unlocked = false;
+
             this.currentLevel = 2;
             this.currentStage = 1;
 
@@ -277,6 +378,8 @@
                 levelLabel.textContent = "LEVEL 2";
             }
 
+
+            // HIDE LEVEL UNLOCK SCREEN
             const unlockScreen =
                 document.getElementById("levelUnlockScreen");
 
@@ -284,13 +387,23 @@
                 unlockScreen.classList.add("hidden");
             }
 
+
+            // RESET GENERATORS
             this.generatorController.resetGenerators();
 
+
+            // RESET HAZARDS
+            this.hazardController.reset();
+            this.hazardCheckTimer = 0;
+
+
+            // RESET HUD
             this.hud.resetHUD(100, 150);
 
             this.hud.updatePower(
                 this.generatorController.getTotalPower()
             );
+
 
             const gameMessage =
                 document.getElementById("gameMessage");
@@ -305,12 +418,18 @@
             this.start();
         }
 
+
         // DRAW EVERYTHING
         draw() {
 
             const ctx = this.ctx;
 
-            ctx.clearRect(0, 0, this.width, this.height);
+            ctx.clearRect(
+                0,
+                0,
+                this.width,
+                this.height
+            );
 
             this.drawBackground();
             this.drawParticles();
@@ -319,21 +438,33 @@
             this.drawGenerators();
         }
 
+
         // BACKGROUND
         drawBackground() {
 
             const ctx = this.ctx;
 
             const gradient = ctx.createLinearGradient(
-                0, 0, 0, this.height
+                0,
+                0,
+                0,
+                this.height
             );
 
             gradient.addColorStop(0, "#10283d");
             gradient.addColorStop(1, "#06111e");
 
             ctx.fillStyle = gradient;
-            ctx.fillRect(0, 0, this.width, this.height);
 
+            ctx.fillRect(
+                0,
+                0,
+                this.width,
+                this.height
+            );
+
+
+            // BACKGROUND GRID
             ctx.strokeStyle = "rgba(40,169,255,0.12)";
             ctx.lineWidth = 1;
 
@@ -359,6 +490,7 @@
             ctx.fillRect(0, 520, this.width, 30);
         }
 
+
         // PARTICLES
         drawParticles() {
 
@@ -382,6 +514,7 @@
             });
         }
 
+
         // POWER STATION
         drawPowerStation() {
 
@@ -392,12 +525,14 @@
 
             ctx.strokeStyle = "#28a9ff";
             ctx.lineWidth = 3;
+
             ctx.strokeRect(410, 145, 180, 145);
 
             ctx.fillStyle = "#203d55";
             ctx.fillRect(395, 130, 210, 18);
 
             ctx.fillStyle = "#25445c";
+
             ctx.fillRect(440, 85, 30, 50);
             ctx.fillRect(535, 100, 30, 35);
 
@@ -410,7 +545,6 @@
                     ctx.fillRect(x, y, 22, 18);
 
                 }
-
             }
 
             ctx.fillStyle = "#29f5a5";
@@ -433,6 +567,7 @@
             ctx.stroke();
         }
 
+
         // POWER INFORMATION AND HUD
         drawPowerInformation() {
 
@@ -442,14 +577,21 @@
                 this.generatorController.getTotalPower();
 
             const demand = this.hud.cityDemand;
+
             const status = this.hud.getStatus();
 
             ctx.textAlign = "center";
 
+            // HEADING
             ctx.fillStyle = "#ffffff";
             ctx.font = "bold 23px Arial";
 
-            ctx.fillText("POWER GRID MONITOR", 500, 35);
+            ctx.fillText(
+                "POWER GRID MONITOR",
+                500,
+                35
+            );
+
 
             // LEVEL AND STAGE
             ctx.fillStyle = "#ffcc55";
@@ -464,11 +606,16 @@
                 130
             );
 
-            // TIMER
-            const remainingTime = Math.ceil(this.hud.time);
 
-            const minutes = Math.floor(remainingTime / 60);
-            const seconds = remainingTime % 60;
+            // TIMER
+            const remainingTime =
+                Math.ceil(this.hud.time);
+
+            const minutes =
+                Math.floor(remainingTime / 60);
+
+            const seconds =
+                remainingTime % 60;
 
             ctx.textAlign = "right";
 
@@ -485,6 +632,7 @@
                 35
             );
 
+
             // GENERATION
             ctx.textAlign = "center";
 
@@ -497,6 +645,7 @@
                 75
             );
 
+
             // CITY DEMAND
             ctx.fillStyle = "#28a9ff";
 
@@ -506,6 +655,7 @@
                 75
             );
 
+
             // GRID STATUS
             ctx.font = "bold 16px Arial";
 
@@ -513,10 +663,16 @@
                 ? "#29f5a5"
                 : "#ffcc55";
 
-            ctx.fillText(status, 500, 105);
+            ctx.fillText(
+                status,
+                500,
+                105
+            );
+
 
             // GRID STABILITY
-            const stability = Math.round(this.hud.stability);
+            const stability =
+                Math.round(this.hud.stability);
 
             ctx.fillStyle = "#ffffff";
             ctx.font = "bold 15px Arial";
@@ -527,9 +683,17 @@
                 325
             );
 
+
             // STABILITY BACKGROUND
             ctx.fillStyle = "#263b4d";
-            ctx.fillRect(350, 335, 300, 10);
+
+            ctx.fillRect(
+                350,
+                335,
+                300,
+                10
+            );
+
 
             // STABILITY PROGRESS
             ctx.fillStyle = stability >= 70
@@ -545,6 +709,7 @@
                 10
             );
         }
+
 
         // GENERATOR CARDS
         drawGenerators() {
@@ -564,6 +729,7 @@
                 const x =
                     startX + index * (cardWidth + cardGap);
 
+                // CARD BACKGROUND
                 ctx.fillStyle = "#172e43";
 
                 ctx.fillRect(
@@ -573,6 +739,8 @@
                     155
                 );
 
+
+                // CARD BORDER
                 ctx.strokeStyle = generator.active
                     ? "#29f5a5"
                     : "#557087";
@@ -586,6 +754,8 @@
                     155
                 );
 
+
+                // GENERATOR NAME
                 ctx.textAlign = "center";
 
                 ctx.fillStyle = "#ffffff";
@@ -597,6 +767,8 @@
                     cardY + 35
                 );
 
+
+                // POWER
                 ctx.fillStyle = "#28a9ff";
                 ctx.font = "bold 22px Arial";
 
@@ -606,6 +778,8 @@
                     cardY + 75
                 );
 
+
+                // STATUS
                 ctx.fillStyle = generator.active
                     ? "#29f5a5"
                     : "#ff6262";
@@ -618,6 +792,8 @@
                     cardY + 110
                 );
 
+
+                // INSTRUCTION
                 ctx.fillStyle = "#ffffff";
                 ctx.font = "12px Arial";
 
@@ -630,6 +806,7 @@
             });
         }
 
+
         // GAME LOOP
         loop() {
 
@@ -639,8 +816,10 @@
             this.draw();
 
             if (this.running) {
+
                 this.animationId =
                     requestAnimationFrame(() => this.loop());
+
             }
         }
 
