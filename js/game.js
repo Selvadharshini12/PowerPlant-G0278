@@ -21,6 +21,9 @@
 
             this.running = false;
             this.animationId = null;
+            this.currentLevel = 1;
+            this.currentStage = 1;
+this.level2Unlocked = false;
 
             this.particles = [];
 
@@ -58,13 +61,13 @@
             this.loop();
         }
 
-        stop() {
-            this.running = false;
+ stop() {
+    this.running = false;
 
-            if (this.animationId) {
-                cancelAnimationFrame(this.animationId);
-            }
-        }
+    if (this.animationId) {
+        cancelAnimationFrame(this.animationId);
+    }
+}
 
         handleCanvasClick(event) {
             const rect = this.canvas.getBoundingClientRect();
@@ -107,28 +110,43 @@
             }
         }
 
-       
-update() {
-    // Update grid stability
-    this.hud.updateStability(1 / 60);
 
-    // Update countdown timer
+update() {
+    this.hud.updateStability(1 / 60);
     this.hud.updateTimer(1 / 60);
 
-    // Check win condition
-    if (this.hud.stability >= 100) {
-        this.hud.stability = 100;
-        this.endGame("LEVEL 1 COMPLETED!");
-        return;
-    }
-
-    // Check lose condition
     if (this.hud.time <= 0) {
         this.endGame("POWER FAILURE! TIME UP!");
         return;
     }
 
-    // Animate particles
+    if (this.hud.stability >= 100) {
+        this.hud.stability = 100;
+
+        if (this.currentStage === 1) {
+            this.currentStage = 2;
+            this.hud.resetHUD(80, this.hud.time);
+            this.hud.updatePower(
+                this.generatorController.getTotalPower()
+            );
+            document.getElementById("gameMessage").textContent =
+                "STAGE 2! CITY DEMAND INCREASED TO 80 MW!";
+        }
+        else if (this.currentStage === 2) {
+            this.currentStage = 3;
+            this.hud.resetHUD(100, this.hud.time);
+            this.hud.updatePower(
+                this.generatorController.getTotalPower()
+            );
+            document.getElementById("gameMessage").textContent =
+                "STAGE 3! EMERGENCY DEMAND: 100 MW!";
+        }
+        else {
+            this.endGame("LEVEL 1 COMPLETED! LEVEL 2 UNLOCKED!");
+            return;
+        }
+    }
+
     this.particles.forEach(particle => {
         particle.y -= particle.speed;
 
@@ -141,6 +159,10 @@ update() {
 endGame(message) {
     this.stop();
 
+    if (message === "LEVEL 1 COMPLETED! LEVEL 2 UNLOCKED!") {
+        this.level2Unlocked = true;
+    }
+
     const gameMessage = document.getElementById("gameMessage");
 
     if (gameMessage) {
@@ -149,6 +171,7 @@ endGame(message) {
 
     console.log(message);
 }
+
 
         draw() {
             const ctx = this.ctx;
