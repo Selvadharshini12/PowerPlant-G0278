@@ -23,6 +23,14 @@
             this.totalPower = power;
         }
 
+        updateTimer(deltaTime) {
+            this.time -= deltaTime;
+
+            if (this.time < 0) {
+                this.time = 0;
+            }
+        }
+
         updateDemand(demand) {
             this.cityDemand = demand;
         }

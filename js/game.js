@@ -91,6 +91,7 @@
                         .toggleGenerator(i);
 
                     this.hud.updatePower(total);
+                    
 
                     const message =
                         document.getElementById("gameMessage");
@@ -109,6 +110,7 @@
        update() {
     // Update grid stability
     this.hud.updateStability(1 / 60);
+    this.hud.updateTimer(1/60);
 
     // Animate particles
     this.particles.forEach(particle => {
@@ -237,6 +239,22 @@
             ctx.fillStyle = "#ffffff";
             ctx.font = "bold 23px Arial";
             ctx.fillText("POWER GRID MONITOR", 500, 35);
+            // Countdown Timer
+const remainingTime = Math.ceil(this.hud.time);
+const minutes = Math.floor(remainingTime / 60);
+const seconds = remainingTime % 60;
+
+ctx.textAlign = "right";
+ctx.fillStyle = remainingTime <= 20 ? "#ff6262" : "#29f5a5";
+ctx.font = "bold 20px Arial";
+
+ctx.fillText(
+    "TIME: " + minutes + ":" + String(seconds).padStart(2, "0"),
+    950,
+    35
+);
+
+ctx.textAlign = "center";
 
             ctx.font = "bold 18px Arial";
             ctx.fillStyle = "#29f5a5";
