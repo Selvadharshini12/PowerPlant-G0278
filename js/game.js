@@ -181,7 +181,15 @@ endGame(message) {
             this.drawBackground();
             this.drawParticles();
             this.drawPowerStation();
-            this.drawPowerInformation();
+            this.drawPowerInformation(ctx.fillText("POWER GRID MONITOR", 500, 35));
+            ctx.textAlign = "center";
+ctx.fillStyle = "#ffcc55";
+ctx.font = "bold 16px Arial";
+ctx.fillText(
+    "LEVEL 1 - STAGE " + this.currentStage + " / 3",
+    500,
+    130
+);
             this.drawGenerators();
         }
 
