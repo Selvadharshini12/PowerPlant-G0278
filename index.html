@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#07111f">
+    <title>POWER PLANT | G0278</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <main id="gameContainer">
+
+        <!-- MAIN MENU -->
+        <section id="menuScreen" class="screen">
+            <div class="menu-content">
+
+                <div class="power-icon">⚡</div>
+
+                <p class="subtitle">G0278 • SIMULATION GAME</p>
+
+                <h1>POWER <span>PLANT</span></h1>
+
+                <p class="description">
+                    Balance the power. Protect the city.
+                    Keep the grid alive.
+                </p>
+
+                <div class="menu-buttons">
+                    <button id="startBtn" class="primary-btn">
+                        <span>▶</span> START GAME
+                    </button>
+
+                    <button id="howToBtn" class="secondary-btn">
+                        HOW TO PLAY
+                    </button>
+                </div>
+
+                <div class="menu-footer">
+                    <span>⚡ POWER THE FUTURE</span>
+                    <span>VERSION 1.0</span>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- HOW TO PLAY -->
+        <section id="instructionsScreen" class="screen hidden">
+            <div class="instruction-card">
+
+                <h2>HOW TO PLAY</h2>
+
+                <p>Welcome to Power Plant!</p>
+
+                <div class="instruction-item">
+                    <span>⚡</span>
+                    <p>Control generators to produce electricity.</p>
+                </div>
+
+                <div class="instruction-item">
+                    <span>🏙️</span>
+                    <p>Match power generation with city demand.</p>
+                </div>
+
+                <div class="instruction-item">
+                    <span>🛡️</span>
+                    <p>Maintain grid stability and prevent blackouts.</p>
+                </div>
+
+                <button id="backBtn" class="primary-btn">
+                    BACK TO MENU
+                </button>
+
+            </div>
+        </section>
+
+
+        <!-- GAME SCREEN -->
+        <section id="gameScreen" class="screen hidden">
+
+            <header class="topbar">
+
+                <div class="brand">
+                    <span>⚡</span>
+                    <h2>POWER PLANT</h2>
+                </div>
+
+                <div class="level-info">
+                    <span id="levelLabel">LEVEL 1</span>
+                </div>
+
+                <div class="game-actions">
+                    <button id="restartBtn">↻ RESTART</button>
+                    <button id="homeBtn">⌂ HOME</button>
+                </div>
+
+            </header>
+
+
+            <div class="game-content">
+
+                <div class="game-heading">
+                    <h2>POWER GRID CONTROL</h2>
+                    <p>Manage your generators. Keep the city powered.</p>
+                </div>
+
+                <canvas id="gameCanvas" width="1000" height="550">
+                    Your browser does not support HTML5 Canvas.
+                </canvas>
+
+                <div id="gameMessage" class="game-message">
+                    SYSTEM READY
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- JAVASCRIPT FILES -->
+    <script src="js/levels.js"></script>
+    <script src="js/generators.js"></script>
+    <script src="js/hazards.js"></script>
+    <script src="js/hud.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/main.js"></script>
+
+</body>
+</html>
