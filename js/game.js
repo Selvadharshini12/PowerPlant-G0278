@@ -1,4 +1,3 @@
-
 /* =====================================
    G0278 - POWER PLANT
    COMPLETE GAME ENGINE
@@ -14,7 +13,6 @@
     class GameEngine {
 
         constructor(canvas) {
-
             this.canvas = canvas;
             this.ctx = canvas.getContext("2d");
 
@@ -51,46 +49,34 @@
             });
         }
 
-        // CREATE BACKGROUND PARTICLES
         createParticles() {
-
             for (let i = 0; i < 35; i++) {
-
                 this.particles.push({
                     x: Math.random() * this.width,
                     y: Math.random() * this.height,
                     radius: Math.random() * 2 + 1,
                     speed: Math.random() * 0.5 + 0.2
                 });
-
             }
         }
 
-        // START GAME
         start() {
-
             if (this.running) return;
 
             this.running = true;
             this.loop();
         }
 
-        // STOP GAME
         stop() {
-
             this.running = false;
 
             if (this.animationId) {
-
                 cancelAnimationFrame(this.animationId);
                 this.animationId = null;
-
             }
         }
 
-        // GENERATOR CLICK CONTROL
         handleCanvasClick(event) {
-
             const rect = this.canvas.getBoundingClientRect();
 
             const x = (event.clientX - rect.left) *
@@ -108,24 +94,20 @@
             if (y < cardY || y > cardY + cardHeight) return;
 
             for (let i = 0; i < 4; i++) {
-
                 const cardX =
                     startX + i * (cardWidth + cardGap);
 
                 if (x >= cardX && x <= cardX + cardWidth) {
-
                     const generators =
                         this.generatorController.getGenerators();
 
                     const message =
                         document.getElementById("gameMessage");
 
-                    // OVERHEATED GENERATOR
                     if (
                         this.currentLevel === 2 &&
                         this.hazardController.isGeneratorOverheated(i)
                     ) {
-
                         const restarted =
                             this.hazardController.restartGenerator(
                                 i,
@@ -133,36 +115,27 @@
                             );
 
                         if (restarted) {
-
                             if (message) {
                                 message.textContent =
                                     generators[i].name +
                                     " RESTARTED! GENERATOR ONLINE.";
                             }
-
                         } else {
-
                             if (message) {
                                 message.textContent =
                                     generators[i].name +
                                     " IS TOO HOT! WAIT UNTIL TEMPERATURE IS 30% OR LOWER.";
                             }
-
                         }
-
                     } else {
-
                         const total =
                             this.generatorController.toggleGenerator(i);
 
                         if (message) {
-
                             message.textContent =
                                 this.hud.getStatus() +
                                 " | GENERATION: " + total + " MW";
-
                         }
-
                     }
 
                     this.hud.updatePower(
@@ -174,30 +147,24 @@
             }
         }
 
-        // GAME UPDATE
         update() {
-
             const deltaTime = 1 / 60;
 
             this.hud.updateStability(deltaTime);
             this.hud.updateTimer(deltaTime);
 
-            // TIME UP
             if (this.hud.time <= 0) {
-
                 this.endGame("POWER FAILURE! TIME UP!");
                 return;
             }
 
-            // LEVEL 2 HAZARD AND OVERHEATING SYSTEM
+            // LEVEL 2 HAZARD SYSTEM
             if (this.currentLevel === 2) {
-
                 const wasActive =
                     this.hazardController.isActive();
 
                 this.hazardController.update(deltaTime);
 
-                // UPDATE GENERATOR TEMPERATURES
                 this.hazardController.updateGeneratorHeat(
                     this.generatorController.getGenerators(),
                     deltaTime
@@ -205,27 +172,24 @@
 
                 this.hazardCheckTimer += deltaTime;
 
-                // RANDOM HAZARD CHECK EVERY 10 SECONDS
                 if (this.hazardCheckTimer >= 10) {
-
                     this.hazardCheckTimer = 0;
 
                     if (Math.random() < 0.35) {
-
                         this.hazardController.triggerHazard();
-
                     }
                 }
 
-                // SHOW ACTIVE WARNING
+                // ACTIVE WARNING - CYAN BLUE
                 if (this.hazardController.isActive()) {
-
                     const message =
                         document.getElementById("gameMessage");
 
                     if (message) {
                         message.textContent =
                             this.hazardController.getMessage();
+
+                        message.style.color = "#00D9FF";
                     }
 
                     this.hud.stability = Math.max(
@@ -239,17 +203,17 @@
                     wasActive &&
                     !this.hazardController.isActive()
                 ) {
-
                     const message =
                         document.getElementById("gameMessage");
 
                     if (message) {
                         message.textContent =
                             "GRID OPERATING NORMALLY";
+
+                        message.style.color = "";
                     }
                 }
 
-                // UPDATE POWER AFTER EMERGENCY SHUTDOWN
                 this.hud.updatePower(
                     this.generatorController.getTotalPower()
                 );
@@ -257,19 +221,14 @@
 
             // STABILITY REACHES 100%
             if (this.hud.stability >= 100) {
-
                 this.hud.stability = 100;
 
-                // LEVEL 2 COMPLETED
                 if (this.currentLevel === 2) {
-
                     this.endGame("WIN");
                     return;
                 }
 
-                // LEVEL 1 - STAGE 1
                 if (this.currentStage === 1) {
-
                     this.currentStage = 2;
 
                     this.hud.resetHUD(80, this.hud.time);
@@ -280,11 +239,7 @@
 
                     document.getElementById("gameMessage").textContent =
                         "STAGE 2! CITY DEMAND INCREASED TO 80 MW!";
-                }
-
-                // LEVEL 1 - STAGE 2
-                else if (this.currentStage === 2) {
-
+                } else if (this.currentStage === 2) {
                     this.currentStage = 3;
 
                     this.hud.resetHUD(100, this.hud.time);
@@ -295,11 +250,7 @@
 
                     document.getElementById("gameMessage").textContent =
                         "STAGE 3! EMERGENCY DEMAND: 100 MW!";
-                }
-
-                // LEVEL 1 COMPLETED
-                else {
-
+                } else {
                     this.endGame(
                         "LEVEL 1 COMPLETED! LEVEL 2 UNLOCKED!"
                     );
@@ -310,33 +261,25 @@
 
             // PARTICLE ANIMATION
             this.particles.forEach(particle => {
-
                 particle.y -= particle.speed;
 
                 if (particle.y < 0) {
-
                     particle.y = this.height;
                     particle.x = Math.random() * this.width;
-
                 }
-
             });
         }
 
-        // GAME END CONDITIONS
         endGame(message) {
-
             this.stop();
 
             const gameMessage =
                 document.getElementById("gameMessage");
 
-            // LEVEL 1 COMPLETION
             if (
                 message ===
                 "LEVEL 1 COMPLETED! LEVEL 2 UNLOCKED!"
             ) {
-
                 this.level2Unlocked = true;
 
                 const unlockScreen =
@@ -347,16 +290,13 @@
                 }
 
                 console.log("LEVEL 2 IS NOW UNLOCKED!");
-
                 return;
             }
 
-            // LEVEL 2 FINAL VICTORY
             if (
                 message === "WIN" &&
                 this.currentLevel === 2
             ) {
-
                 const completeScreen =
                     document.getElementById("gameCompleteScreen");
 
@@ -365,28 +305,23 @@
                 }
 
                 if (gameMessage) {
-
                     gameMessage.textContent =
                         "CONGRATULATIONS! YOU HAVE COMPLETED THE GAME!";
-
                 }
 
                 console.log("GAME COMPLETED!");
-
                 return;
             }
 
-            // FAILURE MESSAGE
             if (gameMessage) {
                 gameMessage.textContent = message;
+                gameMessage.style.color = "";
             }
 
             console.log(message);
         }
 
-        // START LEVEL 2
         startLevel2() {
-
             if (!this.level2Unlocked) return;
 
             this.level2Unlocked = false;
@@ -401,7 +336,6 @@
                 levelLabel.textContent = "LEVEL 2";
             }
 
-            // HIDE LEVEL UNLOCK SCREEN
             const unlockScreen =
                 document.getElementById("levelUnlockScreen");
 
@@ -409,14 +343,11 @@
                 unlockScreen.classList.add("hidden");
             }
 
-            // RESET GENERATORS
             this.generatorController.resetGenerators();
 
-            // RESET HAZARDS AND TEMPERATURES
             this.hazardController.reset();
             this.hazardCheckTimer = 0;
 
-            // RESET HUD
             this.hud.resetHUD(100, 150);
 
             this.hud.updatePower(
@@ -427,18 +358,16 @@
                 document.getElementById("gameMessage");
 
             if (gameMessage) {
-
                 gameMessage.textContent =
                     "LEVEL 2 STARTED! CITY DEMAND: 100 MW";
 
+                gameMessage.style.color = "";
             }
 
             this.start();
         }
 
-        // DRAW EVERYTHING
         draw() {
-
             const ctx = this.ctx;
 
             ctx.clearRect(
@@ -455,9 +384,7 @@
             this.drawGenerators();
         }
 
-        // BACKGROUND
         drawBackground() {
-
             const ctx = this.ctx;
 
             const gradient = ctx.createLinearGradient(
@@ -471,47 +398,33 @@
             gradient.addColorStop(1, "#06111e");
 
             ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, this.width, this.height);
 
-            ctx.fillRect(
-                0,
-                0,
-                this.width,
-                this.height
-            );
-
-            // BACKGROUND GRID
             ctx.strokeStyle = "rgba(40,169,255,0.12)";
             ctx.lineWidth = 1;
 
             for (let x = 0; x < this.width; x += 40) {
-
                 ctx.beginPath();
                 ctx.moveTo(x, 0);
                 ctx.lineTo(x, this.height);
                 ctx.stroke();
-
             }
 
             for (let y = 0; y < this.height; y += 40) {
-
                 ctx.beginPath();
                 ctx.moveTo(0, y);
                 ctx.lineTo(this.width, y);
                 ctx.stroke();
-
             }
 
             ctx.fillStyle = "#101f2d";
             ctx.fillRect(0, 520, this.width, 30);
         }
 
-        // PARTICLES
         drawParticles() {
-
             const ctx = this.ctx;
 
             this.particles.forEach(particle => {
-
                 ctx.beginPath();
 
                 ctx.arc(
@@ -524,13 +437,10 @@
 
                 ctx.fillStyle = "#29f5a5";
                 ctx.fill();
-
             });
         }
 
-        // POWER STATION
         drawPowerStation() {
-
             const ctx = this.ctx;
 
             ctx.fillStyle = "#172e43";
@@ -538,25 +448,20 @@
 
             ctx.strokeStyle = "#28a9ff";
             ctx.lineWidth = 3;
-
             ctx.strokeRect(410, 145, 180, 145);
 
             ctx.fillStyle = "#203d55";
             ctx.fillRect(395, 130, 210, 18);
 
             ctx.fillStyle = "#25445c";
-
             ctx.fillRect(440, 85, 30, 50);
             ctx.fillRect(535, 100, 30, 35);
 
             ctx.fillStyle = "rgba(40,169,255,0.6)";
 
             for (let x = 435; x < 570; x += 45) {
-
                 for (let y = 175; y < 260; y += 40) {
-
                     ctx.fillRect(x, y, 22, 18);
-
                 }
             }
 
@@ -570,7 +475,6 @@
             ctx.lineWidth = 3;
 
             ctx.beginPath();
-
             ctx.moveTo(0, 290);
             ctx.lineTo(410, 290);
 
@@ -580,21 +484,17 @@
             ctx.stroke();
         }
 
-        // POWER INFORMATION AND HUD
         drawPowerInformation() {
-
             const ctx = this.ctx;
 
             const total =
                 this.generatorController.getTotalPower();
 
             const demand = this.hud.cityDemand;
-
             const status = this.hud.getStatus();
 
             ctx.textAlign = "center";
 
-            // HEADING
             ctx.fillStyle = "#ffffff";
             ctx.font = "bold 23px Arial";
 
@@ -604,8 +504,8 @@
                 35
             );
 
-            // LEVEL AND STAGE
-            ctx.fillStyle = "#ffcc55";
+            // LEVEL AND STAGE - CYAN BLUE
+            ctx.fillStyle = "#00D9FF";
             ctx.font = "bold 16px Arial";
 
             ctx.fillText(
@@ -617,15 +517,9 @@
                 130
             );
 
-            // TIMER
-            const remainingTime =
-                Math.ceil(this.hud.time);
-
-            const minutes =
-                Math.floor(remainingTime / 60);
-
-            const seconds =
-                remainingTime % 60;
+            const remainingTime = Math.ceil(this.hud.time);
+            const minutes = Math.floor(remainingTime / 60);
+            const seconds = remainingTime % 60;
 
             ctx.textAlign = "right";
 
@@ -642,9 +536,7 @@
                 35
             );
 
-            // GENERATION
             ctx.textAlign = "center";
-
             ctx.font = "bold 18px Arial";
             ctx.fillStyle = "#29f5a5";
 
@@ -654,7 +546,6 @@
                 75
             );
 
-            // CITY DEMAND
             ctx.fillStyle = "#28a9ff";
 
             ctx.fillText(
@@ -663,22 +554,15 @@
                 75
             );
 
-            // GRID STATUS
             ctx.font = "bold 16px Arial";
 
             ctx.fillStyle = total === demand
                 ? "#29f5a5"
                 : "#ffcc55";
 
-            ctx.fillText(
-                status,
-                500,
-                105
-            );
+            ctx.fillText(status, 500, 105);
 
-            // GRID STABILITY
-            const stability =
-                Math.round(this.hud.stability);
+            const stability = Math.round(this.hud.stability);
 
             ctx.fillStyle = "#ffffff";
             ctx.font = "bold 15px Arial";
@@ -689,17 +573,9 @@
                 325
             );
 
-            // STABILITY BACKGROUND
             ctx.fillStyle = "#263b4d";
+            ctx.fillRect(350, 335, 300, 10);
 
-            ctx.fillRect(
-                350,
-                335,
-                300,
-                10
-            );
-
-            // STABILITY PROGRESS
             ctx.fillStyle = stability >= 70
                 ? "#29f5a5"
                 : stability >= 40
@@ -714,9 +590,7 @@
             );
         }
 
-        // GENERATOR CARDS
         drawGenerators() {
-
             const ctx = this.ctx;
 
             const generators =
@@ -728,7 +602,6 @@
             const cardY = 350;
 
             generators.forEach((generator, index) => {
-
                 const x =
                     startX + index * (cardWidth + cardGap);
 
@@ -741,17 +614,9 @@
                         ? this.hazardController.getGeneratorHeat(index)
                         : 0;
 
-                // CARD BACKGROUND
                 ctx.fillStyle = "#172e43";
+                ctx.fillRect(x, cardY, cardWidth, 175);
 
-                ctx.fillRect(
-                    x,
-                    cardY,
-                    cardWidth,
-                    175
-                );
-
-                // CARD BORDER
                 ctx.strokeStyle = overheated
                     ? "#ff6262"
                     : generator.active
@@ -759,17 +624,9 @@
                         : "#557087";
 
                 ctx.lineWidth = 3;
+                ctx.strokeRect(x, cardY, cardWidth, 175);
 
-                ctx.strokeRect(
-                    x,
-                    cardY,
-                    cardWidth,
-                    175
-                );
-
-                // GENERATOR NAME
                 ctx.textAlign = "center";
-
                 ctx.fillStyle = "#ffffff";
                 ctx.font = "bold 17px Arial";
 
@@ -779,7 +636,6 @@
                     cardY + 30
                 );
 
-                // POWER
                 ctx.fillStyle = "#28a9ff";
                 ctx.font = "bold 22px Arial";
 
@@ -789,7 +645,6 @@
                     cardY + 65
                 );
 
-                // GENERATOR STATUS
                 ctx.fillStyle = overheated
                     ? "#ff6262"
                     : generator.active
@@ -808,7 +663,6 @@
                     cardY + 95
                 );
 
-                // TEMPERATURE LABEL
                 ctx.fillStyle = "#ffffff";
                 ctx.font = "12px Arial";
 
@@ -820,17 +674,9 @@
                     cardY + 118
                 );
 
-                // TEMPERATURE BAR BACKGROUND
                 ctx.fillStyle = "#263b4d";
+                ctx.fillRect(x + 25, cardY + 126, 160, 9);
 
-                ctx.fillRect(
-                    x + 25,
-                    cardY + 126,
-                    160,
-                    9
-                );
-
-                // TEMPERATURE BAR
                 const heatColor = heat >= 75
                     ? "#ff6262"
                     : heat >= 45
@@ -848,7 +694,6 @@
                     9
                 );
 
-                // CLICK INSTRUCTION
                 ctx.fillStyle = "#ffffff";
                 ctx.font = "11px Arial";
 
@@ -859,23 +704,18 @@
                     x + cardWidth / 2,
                     cardY + 157
                 );
-
             });
         }
 
-        // GAME LOOP
         loop() {
-
             if (!this.running) return;
 
             this.update();
             this.draw();
 
             if (this.running) {
-
                 this.animationId =
                     requestAnimationFrame(() => this.loop());
-
             }
         }
     }

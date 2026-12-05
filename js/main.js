@@ -1,4 +1,3 @@
-
 /* =====================================
    G0278 - POWER PLANT
    MAIN APPLICATION
@@ -22,32 +21,31 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
     }
 
-    const engine = window.powerPlantEngine =
-        new PowerPlant.GameEngine(canvas);
+    const engine = new PowerPlant.GameEngine(canvas);
 
-
-    // INITIALIZE MENU
-    if (PowerPlant.initializeMenu) {
-        PowerPlant.initializeMenu();
-    }
-
-
-    // HIDE ALL SCREENS AND OVERLAYS
+    // HIDE ALL SCREENS
     function hideAllScreens() {
 
-        document.querySelectorAll(".screen").forEach(function (screen) {
-            screen.classList.add("hidden");
+        const screens = [
+            "menuScreen",
+            "instructionsScreen",
+            "gameScreen",
+            "levelUnlockScreen",
+            "gameCompleteScreen"
+        ];
+
+        screens.forEach(function (id) {
+
+            const screen = document.getElementById(id);
+
+            if (screen) {
+                screen.classList.add("hidden");
+            }
+
         });
-
-        document.getElementById("levelUnlockScreen")
-            .classList.add("hidden");
-
-        document.getElementById("gameCompleteScreen")
-            .classList.add("hidden");
     }
 
-
-    // START LEVEL 1 FROM FRESH STATE
+    // START NEW GAME
     function startNewGame() {
 
         engine.stop();
@@ -57,19 +55,39 @@ document.addEventListener("DOMContentLoaded", function () {
         engine.level2Unlocked = false;
 
         engine.generatorController.resetGenerators();
+        engine.hazardController.reset();
 
-        engine.generatorController.getGenerators()[0].active = true;
+        engine.hazardCheckTimer = 0;
 
-        engine.hud.resetHUD(60, 120);
+        engine.hud.resetHUD(60, 180);
+
+        const generators =
+            engine.generatorController.getGenerators();
+
+        if (generators.length > 0) {
+            generators[0].active = true;
+        }
 
         engine.hud.updatePower(
             engine.generatorController.getTotalPower()
         );
 
-        document.getElementById("levelLabel").textContent = "LEVEL 1";
+        const levelLabel =
+            document.getElementById("levelLabel");
 
-        document.getElementById("gameMessage").textContent =
-            "LEVEL 1 STARTED! CITY DEMAND: 60 MW";
+        if (levelLabel) {
+            levelLabel.textContent = "LEVEL 1";
+        }
+
+        const message =
+            document.getElementById("gameMessage");
+
+        if (message) {
+            message.textContent =
+                "POWER PLANT ONLINE! MAINTAIN GRID STABILITY.";
+
+            message.style.color = "";
+        }
 
         hideAllScreens();
 
@@ -77,15 +95,24 @@ document.addEventListener("DOMContentLoaded", function () {
             .classList.remove("hidden");
 
         engine.start();
+
     }
 
+    // START BUTTON
+    const startButton =
+        document.getElementById("startBtn");
+
+    if (startButton) {
+        startButton.addEventListener("click", startNewGame);
+    }
 
     // HOME BUTTON
-    const homeBtn = document.getElementById("homeBtn");
+    const homeButton =
+        document.getElementById("homeBtn");
 
-    if (homeBtn) {
+    if (homeButton) {
 
-        homeBtn.addEventListener("click", function () {
+        homeButton.addEventListener("click", function () {
 
             engine.stop();
 
@@ -95,57 +122,51 @@ document.addEventListener("DOMContentLoaded", function () {
                 .classList.remove("hidden");
 
         });
-    }
 
+    }
 
     // RESTART BUTTON
-    const restartBtn = document.getElementById("restartBtn");
+    const restartButton =
+        document.getElementById("restartBtn");
 
-    if (restartBtn) {
-
-        restartBtn.addEventListener("click", function () {
-
-            startNewGame();
-
-        });
+    if (restartButton) {
+        restartButton.addEventListener("click", startNewGame);
     }
 
-
     // CONTINUE TO LEVEL 2
-    const continueBtn =
+    const continueButton =
         document.getElementById("continueLevel2Btn");
 
-    if (continueBtn) {
+    if (continueButton) {
 
-        continueBtn.addEventListener("click", function () {
+        continueButton.addEventListener("click", function () {
+
+            hideAllScreens();
+
+            document.getElementById("gameScreen")
+                .classList.remove("hidden");
 
             engine.startLevel2();
 
         });
-    }
 
+    }
 
     // PLAY AGAIN BUTTON
-    const playAgainBtn =
+    const playAgainButton =
         document.getElementById("playAgainBtn");
 
-    if (playAgainBtn) {
-
-        playAgainBtn.addEventListener("click", function () {
-
-            startNewGame();
-
-        });
+    if (playAgainButton) {
+        playAgainButton.addEventListener("click", startNewGame);
     }
 
-
     // GO TO MENU BUTTON
-    const goToMenuBtn =
+    const menuButton =
         document.getElementById("goToMenuBtn");
 
-    if (goToMenuBtn) {
+    if (menuButton) {
 
-        goToMenuBtn.addEventListener("click", function () {
+        menuButton.addEventListener("click", function () {
 
             engine.stop();
 
@@ -155,8 +176,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 .classList.remove("hidden");
 
         });
+
     }
 
+    // INITIAL SCREEN
+    hideAllScreens();
+
+    document.getElementById("menuScreen")
+        .classList.remove("hidden");
 
     console.log("Power Plant Application Ready!");
 
