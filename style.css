@@ -1,7 +1,7 @@
 
 /* =====================================
    G0278 - POWER PLANT
-   Professional Game Interface
+   PROFESSIONAL GAME INTERFACE
 ===================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
@@ -15,6 +15,7 @@
     --white: #f3f8ff;
     --muted: #91a5bc;
     --red: #ff5268;
+    --gold: #ffcc55;
 }
 
 * {
@@ -358,6 +359,147 @@ button {
     letter-spacing: 2px;
 }
 
+/* =====================================
+   EMERGENCY ALERT PANEL
+===================================== */
+
+.emergency-alert {
+    width: 100%;
+    max-width: 1000px;
+    margin: 22px auto 0;
+    padding: 22px;
+    text-align: left;
+    background: rgba(255, 82, 104, 0.08);
+    border: 1px solid rgba(255, 82, 104, 0.55);
+    border-left: 5px solid var(--red);
+    border-radius: 12px;
+    box-shadow: 0 0 22px rgba(255, 82, 104, 0.12);
+    animation: alertPulse 1.8s infinite;
+}
+
+.alert-heading,
+.repair-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.alert-heading span,
+.repair-heading span {
+    font-size: 25px;
+}
+
+.alert-heading h3,
+.repair-heading h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 15px;
+    letter-spacing: 1px;
+}
+
+.alert-level {
+    display: inline-block;
+    margin: 15px 0 10px;
+    padding: 7px 13px;
+    border-radius: 5px;
+    background: rgba(255, 82, 104, 0.15);
+    color: var(--red);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.emergency-alert p {
+    color: var(--white);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* WARNING STATE */
+
+.emergency-alert.warning {
+    background: rgba(255, 204, 85, 0.08);
+    border-color: rgba(255, 204, 85, 0.55);
+    border-left-color: var(--gold);
+    animation: none;
+}
+
+.emergency-alert.warning .alert-level {
+    color: var(--gold);
+    background: rgba(255, 204, 85, 0.15);
+}
+
+/* CRITICAL STATE */
+
+.emergency-alert.critical {
+    background: rgba(255, 82, 104, 0.12);
+    border-color: var(--red);
+    border-left-color: var(--red);
+    animation: alertPulse 1.2s infinite;
+}
+
+/* NORMAL STATE */
+
+.emergency-alert.normal {
+    background: rgba(41, 245, 165, 0.06);
+    border-color: rgba(41, 245, 165, 0.4);
+    border-left-color: var(--green);
+    animation: none;
+}
+
+.emergency-alert.normal .alert-level {
+    color: var(--green);
+    background: rgba(41, 245, 165, 0.12);
+}
+
+/* =====================================
+   GENERATOR REPAIR PANEL
+===================================== */
+
+.repair-panel {
+    width: 100%;
+    max-width: 1000px;
+    margin: 18px auto 0;
+    padding: 22px;
+    text-align: left;
+    background: var(--panel);
+    border: 1px solid rgba(40, 169, 255, 0.35);
+    border-radius: 12px;
+}
+
+.repair-heading {
+    color: var(--blue);
+}
+
+.repair-panel > p {
+    margin-top: 13px;
+    color: var(--white);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.repair-progress-background {
+    width: 100%;
+    height: 12px;
+    margin-top: 15px;
+    overflow: hidden;
+    background: #263b4d;
+    border-radius: 20px;
+}
+
+.repair-progress-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--green));
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
+
+#repairStatus {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
 /* ANIMATIONS */
 
 @keyframes pulse {
@@ -380,43 +522,16 @@ button {
     }
 }
 
-/* RESPONSIVE DESIGN */
-
-@media (max-width: 650px) {
-
-    #gameScreen {
-        padding: 10px;
+@keyframes alertPulse {
+    0%, 100% {
+        box-shadow: 0 0 10px rgba(255, 82, 104, 0.1);
     }
-
-    .topbar {
-        flex-wrap: wrap;
-        padding: 15px;
-    }
-
-    .brand h2 {
-        font-size: 12px;
-    }
-
-    .game-actions {
-        width: 100%;
-    }
-
-    .game-actions button {
-        flex: 1;
-    }
-
-    .game-heading h2 {
-        font-size: 17px;
-    }
-
-    .instruction-card {
-        padding: 25px 18px;
-    }
-
-    .menu-footer {
-        margin-top: 40px;
+    50% {
+        box-shadow: 0 0 25px rgba(255, 82, 104, 0.3);
     }
 }
+
+/* LEVEL COMPLETION SCREENS */
 
 .level-unlock {
     position: fixed;
@@ -528,6 +643,8 @@ button {
     box-shadow: 0 0 20px rgba(41, 245, 165, 0.5);
 }
 
+/* ANIMATION */
+
 @keyframes unlockAppear {
     from {
         opacity: 0;
@@ -539,3 +656,50 @@ button {
     }
 }
 
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 650px) {
+
+    #gameScreen {
+        padding: 10px;
+    }
+
+    .topbar {
+        flex-wrap: wrap;
+        padding: 15px;
+    }
+
+    .brand h2 {
+        font-size: 12px;
+    }
+
+    .game-actions {
+        width: 100%;
+    }
+
+    .game-actions button {
+        flex: 1;
+    }
+
+    .game-heading h2 {
+        font-size: 17px;
+    }
+
+    .instruction-card {
+        padding: 25px 18px;
+    }
+
+    .menu-footer {
+        margin-top: 40px;
+    }
+
+    .emergency-alert,
+    .repair-panel {
+        padding: 15px;
+    }
+
+    .alert-heading h3,
+    .repair-heading h3 {
+        font-size: 12px;
+    }
+}

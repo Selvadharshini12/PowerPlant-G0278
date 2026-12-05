@@ -78,6 +78,16 @@
                     <p>Maintain grid stability and prevent blackouts.</p>
                 </div>
 
+                <div class="instruction-item">
+                    <span>🌡️</span>
+                    <p>Monitor generator temperatures and prevent overheating.</p>
+                </div>
+
+                <div class="instruction-item">
+                    <span>🔧</span>
+                    <p>Allow overheated generators to cool before restarting.</p>
+                </div>
+
                 <button id="backBtn" class="primary-btn">
                     BACK TO MENU
                 </button>
@@ -135,6 +145,53 @@
                 <div id="gameMessage" class="game-message">
                     SYSTEM READY
                 </div>
+
+
+                <!-- EMERGENCY ALERT PANEL -->
+                <section id="emergencyAlert" class="emergency-alert hidden">
+
+                    <div class="alert-heading">
+                        <span>🚨</span>
+                        <h3>EMERGENCY CONTROL CENTER</h3>
+                    </div>
+
+                    <div id="alertLevel" class="alert-level">
+                        SYSTEM NORMAL
+                    </div>
+
+                    <p id="alertMessage">
+                        All generators are operating normally.
+                    </p>
+
+                </section>
+
+
+                <!-- GENERATOR REPAIR PANEL -->
+                <section id="repairPanel" class="repair-panel hidden">
+
+                    <div class="repair-heading">
+                        <span>🔧</span>
+                        <h3>GENERATOR RECOVERY</h3>
+                    </div>
+
+                    <p id="repairGenerator">
+                        No generator requires recovery.
+                    </p>
+
+                    <div class="repair-progress-background">
+
+                        <div
+                            id="repairProgress"
+                            class="repair-progress-fill">
+                        </div>
+
+                    </div>
+
+                    <p id="repairStatus">
+                        Waiting for generator recovery.
+                    </p>
+
+                </section>
 
             </div>
 
@@ -212,12 +269,10 @@
                     YOU ARE A POWER PLANT HERO!
                 </p>
 
-                <!-- PLAY AGAIN BUTTON -->
                 <button id="playAgainBtn" class="unlock-button">
                     PLAY AGAIN ↻
                 </button>
 
-                <!-- GO TO MENU BUTTON -->
                 <button id="goToMenuBtn" class="secondary-btn">
                     ⌂ GO TO MENU
                 </button>
