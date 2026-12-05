@@ -2,6 +2,7 @@
 /* =====================================
    G0278 - POWER PLANT
    HAZARD AND OVERHEATING CONTROLLER
+   IMPROVED EMERGENCY ALERT SYSTEM
 ===================================== */
 
 (function (global) {
@@ -25,13 +26,34 @@
             ];
 
             this.generatorHeat = [0, 0, 0, 0];
-            this.overheatedGenerators = [false, false, false, false];
+
+            this.overheatedGenerators = [
+                false, false, false, false
+            ];
 
             this.heatLimit = 100;
             this.coolingRate = 12;
             this.heatRate = 5;
         }
 
+        // DISPLAY A NEW HAZARD ALERT
+        showAlert(message, duration) {
+
+            if (this.activeHazard) {
+                return false;
+            }
+
+            this.activeHazard = {
+                message: message,
+                duration: duration
+            };
+
+            this.hazardTimer = duration;
+
+            return true;
+        }
+
+        // TRIGGER RANDOM HAZARD
         triggerHazard() {
 
             if (this.activeHazard || this.cooldown > 0) {
@@ -41,19 +63,18 @@
             const randomIndex =
                 Math.floor(Math.random() * this.messages.length);
 
-            this.activeHazard = {
-                message: this.messages[randomIndex],
-                duration: 8
-            };
+            const message = this.messages[randomIndex];
 
-            this.hazardTimer = 8;
+            this.showAlert(message, 8);
 
-            return this.activeHazard.message;
+            return message;
         }
 
+        // UPDATE HAZARD TIMER
         update(deltaTime) {
 
             if (this.cooldown > 0) {
+
                 this.cooldown = Math.max(
                     0,
                     this.cooldown - deltaTime
@@ -65,8 +86,10 @@
                 this.hazardTimer -= deltaTime;
 
                 if (this.hazardTimer <= 0) {
+
                     this.activeHazard = null;
                     this.hazardTimer = 0;
+
                     this.cooldown = 20;
                 }
             }
@@ -79,7 +102,7 @@
 
             generators.forEach((generator, index) => {
 
-                // OVERHEATED GENERATORS MUST COOL DOWN
+                // OVERHEATED GENERATORS COOL DOWN
                 if (this.overheatedGenerators[index]) {
 
                     this.generatorHeat[index] -=
@@ -101,6 +124,7 @@
 
                 } else {
 
+                    // INACTIVE GENERATORS COOL DOWN
                     this.generatorHeat[index] -=
                         this.coolingRate * deltaTime;
                 }
@@ -114,33 +138,38 @@
                 );
 
                 // AUTOMATIC EMERGENCY SHUTDOWN
-                if (this.generatorHeat[index] >= this.heatLimit) {
+                if (
+                    this.generatorHeat[index] >= this.heatLimit &&
+                    !this.overheatedGenerators[index]
+                ) {
 
                     generator.active = false;
 
                     this.overheatedGenerators[index] = true;
 
-                    this.activeHazard = {
-                        message:
-                            generator.name +
-                            " OVERHEATED! EMERGENCY SHUTDOWN!",
-                        duration: 10
-                    };
-
-                    this.hazardTimer = 10;
+                    // SHOW ALERT WITHOUT REPLACING ANOTHER ALERT
+                    this.showAlert(
+                        generator.name +
+                        " OVERHEATED! EMERGENCY SHUTDOWN!",
+                        10
+                    );
                 }
             });
         }
 
+        // CHECK OVERHEATING STATUS
         isGeneratorOverheated(index) {
+
             return this.overheatedGenerators[index] === true;
         }
 
+        // GET GENERATOR TEMPERATURE
         getGeneratorHeat(index) {
+
             return this.generatorHeat[index] || 0;
         }
 
-        // RESTART AFTER COOLING
+        // RESTART GENERATOR AFTER COOLING
         restartGenerator(index, generators) {
 
             if (
@@ -148,6 +177,7 @@
                 index >= this.overheatedGenerators.length ||
                 !this.overheatedGenerators[index]
             ) {
+
                 return false;
             }
 
@@ -158,38 +188,58 @@
             this.overheatedGenerators[index] = false;
 
             if (generators && generators[index]) {
+
                 generators[index].active = true;
             }
 
             return true;
         }
 
+        // CHECK ACTIVE HAZARD
         isActive() {
+
             return this.activeHazard !== null;
         }
 
+        // GET CURRENT WARNING MESSAGE
         getMessage() {
 
             if (!this.activeHazard) {
+
                 return "GRID OPERATING NORMALLY";
             }
 
             return this.activeHazard.message;
         }
 
+        // GET REMAINING WARNING TIME
+        getRemainingTime() {
+
+            return Math.max(
+                0,
+                Math.ceil(this.hazardTimer)
+            );
+        }
+
+        // GET COOLDOWN STATUS
+        isOnCooldown() {
+
+            return this.cooldown > 0;
+        }
+
+        // RESET ALL HAZARDS
         reset() {
 
             this.activeHazard = null;
             this.hazardTimer = 0;
             this.cooldown = 0;
 
-            this.generatorHeat = [0, 0, 0, 0];
+            this.generatorHeat = [
+                0, 0, 0, 0
+            ];
 
             this.overheatedGenerators = [
-                false,
-                false,
-                false,
-                false
+                false, false, false, false
             ];
         }
     }
