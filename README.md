@@ -1,4 +1,4 @@
-# PowerPlant-G0278
+
 # ⚡ G0278 – POWER PLANT
 
 ## 🎮 Project Overview
